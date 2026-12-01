@@ -318,23 +318,31 @@ function startGame() {
 }
 function renderGameButtons(canEmbed) {
   $('gameLinks').innerHTML =
-    (canEmbed ? '<button class="btn pri" id="playHere" type="button">지금 플레이</button>'
+    (canEmbed ? ''
       : `<a class="btn pri" ${g.play ? `href="${esc(g.play)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${g.play ? '웹에서 플레이 ↗' : '플레이 링크 준비 중'}</a>`) +
     (g.download ? `<a class="btn" href="${esc(g.download)}" target="_blank" rel="noopener">Windows 다운로드 ↗</a>` : '');
   if (canEmbed) {
     $('player').innerHTML = `<button class="start" type="button" id="startBtn">${playIcon}<span>게임 시작</span><small>처음 실행할 때 약 200MB를 내려받아요</small></button>`;
     $('startBtn').addEventListener('click', startGame);
-    $('playHere').addEventListener('click', () => { startGame(); $('player').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
   }
 }
 renderGameButtons(false);
 // game 폴더가 함께 올라가 있을 때만(예: GitHub Pages) 사이트 안 플레이를 켬
 if (g.embed) fetch(g.embed.replace(/index\.html$/, 'Build/Game.loader.js'), { method: 'HEAD' })
   .then(r => { if (r.ok) renderGameButtons(true); }).catch(() => {});
+// 전체 화면으로 플레이: ESC는 게임으로 보내(일시 정지·설정 메뉴) 브라우저가 전체 화면을 끄지 않게 한다.
+// ESC를 길게(약 2초) 누르면 브라우저가 전체 화면을 끈다. (크롬·엣지의 키보드 잠금 기능. 다른 브라우저는 ESC 한 번에 종료)
 $('gameFull').addEventListener('click', () => {
   if (!gameFrame) return;
   const req = gameFrame.requestFullscreen || gameFrame.webkitRequestFullscreen;
-  if (req) Promise.resolve(req.call(gameFrame)).catch(() => {});
+  if (!req) return;
+  Promise.resolve(req.call(gameFrame)).then(() => {
+    if (navigator.keyboard && navigator.keyboard.lock) navigator.keyboard.lock(['Escape']).catch(() => {});
+    try { gameFrame.contentWindow.focus(); gameFrame.contentDocument.getElementById('unity-canvas').focus(); } catch (e) {}
+  }).catch(() => {});
+});
+document.addEventListener('fullscreenchange', () => {
+  if (!document.fullscreenElement && navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
 });
 
 /* 트레일러 */
