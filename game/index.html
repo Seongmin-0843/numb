@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUMB — 게임</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05070C; overflow: hidden; }
+  body { display: grid; place-items: center; font: 16px/1.6 'Noto Serif KR', serif; color: #E9E4DA; }
+  /* 16:9 비율을 유지하며 화면(또는 사이트의 게임 칸)에 꽉 맞춤 */
+  #unity-canvas { display: block; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh); background: #05070C; outline: none; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+             background: linear-gradient(0deg, rgba(5,7,12,.85), rgba(5,7,12,.6)), url(../assets/game-title.jpg) center/cover; }
+  #loading img { width: min(360px, 50vw); height: auto; }
+  .bar { width: min(420px, 70vw); height: 3px; background: rgba(226,192,143,.2); overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: #E2C08F; transition: width .2s; }
+  #status { color: #C9CDD6; font-size: 15px; }
+  #error { display: none; max-width: 32em; text-align: center; color: #F3D9AE; padding: 0 24px; }
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loading">
+  <img src="../assets/logo.png" alt="NUMB">
+  <div class="bar"><i id="fill"></i></div>
+  <div id="status">게임을 불러오는 중… 0%</div>
+  <p id="error"></p>
+</div>
+<script src="Build/Game.loader.js"></script>
+<script>
+{
+  // 사이트의 파일 크기 제한(GitHub 100MB, claude.ai 32MB) 때문에 Game.data를 31MB씩 7조각으로 나눠 두었다.
+  // 유니티가 Game.data를 요청하면, 여기서 조각들을 받아 하나로 합친 응답을 대신 돌려준다.
+  // (게임을 새로 빌드하면 조각도 새로 나눠야 함)
+  const DATA = 'Build/Game.data.unityweb';
+  const PARTS = [0, 1, 2, 3, 4, 5, 6].map(n => DATA + '.part' + n);
+  const TOTAL = 196633199; // 조각 크기 합계
+  const fill = document.getElementById('fill'), status = document.getElementById('status');
+
+  function show(p, text) { fill.style.width = (p * 100).toFixed(1) + '%'; status.textContent = text + ' ' + Math.floor(p * 100) + '%'; }
+  function fail(msg) {
+    document.querySelector('.bar').style.display = 'none'; status.style.display = 'none';
+    const e = document.getElementById('error'); e.style.display = 'block'; e.textContent = msg;
+  }
+
+  const realFetch = window.fetch.bind(window);
+  async function joinedData() {
+    let loaded = 0; const chunks = [];
+    for (const url of PARTS) {
+      const res = await realFetch(url);
+      if (!res.ok) throw new Error(url + ' (' + res.status + ')');
+      const reader = res.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); loaded += value.length;
+        show(0.85 * loaded / TOTAL, '게임 데이터를 받는 중…'); // 받기 85% + 엔진 준비 15%
+      }
+    }
+    return new Response(new Blob(chunks), { status: 200, headers: { 'Content-Type': 'application/octet-stream', 'Content-Length': String(loaded) } });
+  }
+  window.fetch = (input, init) => {
+    const url = typeof input === 'string' ? input : (input && input.url) || '';
+    return url.split('?')[0].endsWith(DATA) ? joinedData() : realFetch(input, init);
+  };
+
+  createUnityInstance(document.getElementById('unity-canvas'), {
+    dataUrl: DATA,
+    frameworkUrl: 'Build/Game.framework.js.unityweb',
+    codeUrl: 'Build/Game.wasm.unityweb',
+    streamingAssetsUrl: 'StreamingAssets',
+    companyName: 'THEO COMPANY',
+    productName: 'NUMB',
+    productVersion: '0.1.0',
+    cacheControl: () => 'no-store' // 브라우저 저장소를 쓰지 않음 (보안 제한이 있는 곳에서도 동작하게)
+  }, p => { if (p > 0.85) show(p, '게임을 준비하는 중…'); })
+  .then(() => { document.getElementById('loading').remove(); document.getElementById('unity-canvas').focus(); })
+  .catch(err => fail('게임을 불러오지 못했습니다. 페이지를 새로고침해 보세요. (' + (err && err.message || err) + ')'));
+}
+</script>
+</body>
+</html>

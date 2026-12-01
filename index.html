@@ -78,7 +78,12 @@ nav a[aria-current=page]{color:var(--gold2);border-bottom-color:var(--gold)}
 
 /* 게임 */
 .game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
-.shot{aspect-ratio:16/9;background:url(assets/key-art.jpg) center/cover;border:1px solid var(--line)}
+.shot{position:relative;aspect-ratio:16/9;background:#05070C url(assets/game-title.jpg) center/cover;border:1px solid var(--line);overflow:hidden}
+.shot iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#05070C}
+.shot .start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:0;background:rgba(5,7,12,.35);color:var(--gold2);font:500 18px 'Noto Serif KR',serif;cursor:pointer;transition:background .25s}
+.shot .start:hover{background:rgba(5,7,12,.15)}
+.shot .start svg{width:84px;height:84px;filter:drop-shadow(0 4px 18px rgba(0,0,0,.6))}
+.shot .start small{color:#C9CDD6;font-size:14px}
 .facts{margin:24px 0 32px;padding:0;list-style:none;border-top:1px solid var(--line)}
 .facts li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .facts b{color:var(--muted);font-weight:500}
@@ -187,14 +192,15 @@ footer img.theo{height:40px;width:auto;opacity:.9;display:block}
   <div class="band" style="padding-top:8px"><div class="wrap">
     <div class="game">
       <div>
-        <div class="shot" role="img" aria-label="NUMB 타이틀 화면 키 아트"></div>
+        <div class="shot" id="player" aria-label="NUMB 게임 화면"></div>
+        <div class="row" id="playerTools" style="margin-top:14px" hidden><button class="btn" id="gameFull" type="button">전체 화면으로 플레이</button></div>
       </div>
       <div>
         <h2 style="font-size:32px">NUMB</h2>
         <p style="margin-top:14px;color:#D6CEC0">NUMB의 주인공 ‘베라’가 되어, 저당잡힌 기억을 되갚아 나가는 3D 시뮬레이션 게임입니다. 책상 위에 쌓인 서류를 꼼꼼히 살피고 승인과 반려의 도장을 찍을 때마다, 잃어버린 기억을 되찾을 기회가 다가옵니다. 기억의 대가를 치르는 길 위에서, 당신의 선택이 누구의 고통으로 돌아갈지 지켜보세요.</p>
         <ul class="facts">
           <li><b>장르</b><span>3D 시뮬레이션</span></li>
-          <li><b>플랫폼</b><span>Windows (PC)</span></li>
+          <li><b>플랫폼</b><span>웹 브라우저 (PC)</span></li>
           <li><b>엔진</b><span>Unity</span></li>
           <li><b>플레이 시간</b><span>약 30분</span></li>
         </ul>
@@ -244,7 +250,8 @@ const SITE = {
     file: 'storybook/flipbook.html'   // 플립북 HTML 파일
   },
   game: {
-    play: '',                 // 웹에서 플레이할 수 있는 주소 (예: itch.io 페이지)
+    embed: 'game/index.html', // 사이트 안에서 바로 실행할 웹 빌드 (game 폴더가 없으면 자동으로 숨김)
+    play: '',                 // 다른 곳에서 플레이할 주소 (예: itch.io 페이지)
     download: ''              // Windows 빌드를 올린 주소 (예: Google Drive, itch.io)
   },
   trailer: { title: 'NUMB 트레일러', desc: '', src: 'assets/video/trailer.mp4', poster: 'assets/video/trailer-poster.jpg', link: '' },  // src: 영상 파일(assets/video/trailer.mp4), link: 유튜브 주소
@@ -296,9 +303,39 @@ $('bigBook').addEventListener('click', () => {
 
 /* 게임 */
 const g = SITE.game;
-$('gameLinks').innerHTML =
-  `<a class="btn pri" ${g.play ? `href="${esc(g.play)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${g.play ? '웹에서 플레이 ↗' : '플레이 링크 준비 중'}</a>` +
-  `<a class="btn" ${g.download ? `href="${esc(g.download)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${g.download ? 'Windows 다운로드 ↗' : '다운로드 준비 중'}</a>`;
+const playIcon = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(5,7,12,.55)" stroke="#E2C08F" stroke-width="1.5"/><path d="M26 21l18 11-18 11z" fill="#E2C08F"/></svg>';
+let gameFrame = null;
+function startGame() {
+  if (gameFrame) return;
+  gameFrame = document.createElement('iframe');
+  gameFrame.title = 'NUMB 게임';
+  gameFrame.allow = 'fullscreen; autoplay; gamepad';
+  gameFrame.src = g.embed;
+  $('player').innerHTML = '';
+  $('player').append(gameFrame);
+  $('playerTools').hidden = false;
+  gameFrame.focus();
+}
+function renderGameButtons(canEmbed) {
+  $('gameLinks').innerHTML =
+    (canEmbed ? '<button class="btn pri" id="playHere" type="button">지금 플레이</button>'
+      : `<a class="btn pri" ${g.play ? `href="${esc(g.play)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${g.play ? '웹에서 플레이 ↗' : '플레이 링크 준비 중'}</a>`) +
+    (g.download ? `<a class="btn" href="${esc(g.download)}" target="_blank" rel="noopener">Windows 다운로드 ↗</a>` : '');
+  if (canEmbed) {
+    $('player').innerHTML = `<button class="start" type="button" id="startBtn">${playIcon}<span>게임 시작</span><small>처음 실행할 때 약 200MB를 내려받아요</small></button>`;
+    $('startBtn').addEventListener('click', startGame);
+    $('playHere').addEventListener('click', () => { startGame(); $('player').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  }
+}
+renderGameButtons(false);
+// game 폴더가 함께 올라가 있을 때만(예: GitHub Pages) 사이트 안 플레이를 켬
+if (g.embed) fetch(g.embed.replace(/index\.html$/, 'Build/Game.loader.js'), { method: 'HEAD' })
+  .then(r => { if (r.ok) renderGameButtons(true); }).catch(() => {});
+$('gameFull').addEventListener('click', () => {
+  if (!gameFrame) return;
+  const req = gameFrame.requestFullscreen || gameFrame.webkitRequestFullscreen;
+  if (req) Promise.resolve(req.call(gameFrame)).catch(() => {});
+});
 
 /* 트레일러 */
 const play = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="#E2C08F" stroke-width="1.5"/><path d="M26 21l18 11-18 11z" fill="#E2C08F"/></svg>';
