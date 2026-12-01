@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUMB 공식 사이트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 엄숙한 밤의 신전, 말수는 적게
+   IDEA: 게임 타이틀 화면이 그대로 사이트가 된 것 — 위쪽 메뉴는 신전 입구의 표지판
+   PICTURE: 키 아트(신전과 초승달)가 첫 화면을 꽉 채우고, 각 페이지 머리에도 같은 그림의 다른 부분이 보임
+   COLOUR and TYPE: 남색 밤하늘 바탕 + 촛불 금색 하나, Noto Serif KR 한 가지 (낮·밤 테마 모두 밤)
+   LAYOUT: 고정 상단 메뉴 → 페이지마다 그림 띠 + 내용 한 단, 1240px 안에서 */
+:root{color-scheme:dark;--bg:#0B0F1A;--panel:#111726;--ink:#E9E4DA;--muted:#A3ABBC;--gold:#E2C08F;--gold2:#F3D9AE;--candle:#F3B86A;--line:rgba(226,192,143,.22)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 'Noto Serif KR',serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--gold)}a:hover{color:var(--gold2)}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15;text-wrap:balance;color:var(--gold2)}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+
+/* 상단 메뉴 */
+header{position:sticky;top:0;z-index:10;background:rgba(11,15,26,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:72px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;padding:10px 0}.brand img{height:28px;width:auto;display:block}
+nav ul{display:flex;gap:clamp(8px,3vw,40px);list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav a{display:block;padding:12px 4px;color:var(--ink);text-decoration:none;font-size:17px;font-weight:500;border-bottom:2px solid transparent}
+nav a:hover{color:var(--gold2)}
+nav a[aria-current=page]{color:var(--gold2);border-bottom-color:var(--gold)}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border:1px solid rgba(226,192,143,.55);color:var(--gold);background:rgba(11,15,26,.55);text-decoration:none;font:500 16px 'Noto Serif KR',serif;cursor:pointer;border-radius:2px}
+.btn:hover{background:rgba(226,192,143,.14);color:var(--gold2)}
+.btn.pri{background:var(--gold);color:#141019;border-color:var(--gold)}.btn.pri:hover{background:var(--gold2)}
+.btn[aria-disabled=true]{opacity:.45;pointer-events:none}
+.row{display:flex;gap:14px;flex-wrap:wrap}
+
+/* 첫 화면 */
+.hero{position:relative;min-height:min(88vh,860px);display:flex;align-items:center;background:url(assets/key-art.jpg) center/cover}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,20,.94),rgba(8,11,20,.75) 32%,rgba(8,11,20,.12) 64%,rgba(8,11,20,0)),linear-gradient(0deg,var(--bg),rgba(11,15,26,0) 28%)}
+.hero .wrap{position:relative;width:100%}
+.hero .logo{width:clamp(240px,40vw,540px);height:auto;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+.hero .lead{margin:32px 0 0;font-size:clamp(22px,2.4vw,30px);font-weight:600;line-height:1.4;color:var(--gold2);text-shadow:0 2px 18px rgba(0,0,0,.7),0 0 28px rgba(243,184,106,.22)}
+.hero .sub{max-width:none;margin:14px 0 36px;font-size:17px;line-height:1.75;color:#D6CEC0}
+.glow{position:absolute;left:62%;top:66%;width:min(520px,50vw);aspect-ratio:1.7;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(243,184,106,.3),transparent);animation:breathe 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+
+.band{padding:clamp(40px,6vw,88px) 0}
+.kicker{color:var(--muted);font-size:15px;margin-bottom:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:32px}
+.card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:340px;padding:28px;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--bg) url(assets/key-art.jpg) var(--pos,center)/cover;overflow:hidden;transition:border-color .3s}
+.card::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,11,20,.95) 30%,rgba(8,11,20,.25));transition:background .3s}
+.card>*{position:relative}
+.card.cover{background-image:url(assets/storybook-cover.jpg)}
+.card.title-shot{background-image:url(assets/game-title.jpg)}
+.card.trailer-shot{background-image:url(assets/video/trailer-poster.jpg)}
+.card h3{font-size:28px;margin-bottom:8px}
+.card p{color:var(--muted)}
+.card .go{margin-top:18px;color:var(--gold)}
+.card:hover{border-color:var(--gold);color:var(--ink)}.card:hover::before{background:linear-gradient(0deg,rgba(8,11,20,.92) 30%,rgba(8,11,20,.05))}
+
+/* 페이지 머리 그림 띠 */
+.head{position:relative;padding:clamp(72px,10vw,120px) 0 clamp(36px,5vw,56px);background:url(assets/key-art.jpg) var(--pos,center)/cover}
+.head::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg),rgba(11,15,26,.7) 60%,rgba(11,15,26,.5))}
+.head .wrap{position:relative}
+.head h1{font-size:clamp(34px,5vw,52px)}
+.head p{margin-top:14px;max-width:40em;color:#D6CEC0}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+
+/* 스토리북 */
+.reader{position:relative;height:min(86vh,940px);min-height:520px;border:1px solid var(--line);background:#121621}
+.reader iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.reader .loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+
+/* 게임 */
+.game{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,4vw,56px);align-items:start}
+.shot{aspect-ratio:16/9;background:url(assets/key-art.jpg) center/cover;border:1px solid var(--line)}
+.facts{margin:24px 0 32px;padding:0;list-style:none;border-top:1px solid var(--line)}
+.facts li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.facts b{color:var(--muted);font-weight:500}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:20px}
+.keys div{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);background:var(--panel)}
+kbd{font:600 13px 'Noto Serif KR',serif;color:var(--gold);border:1px solid rgba(226,192,143,.5);border-radius:4px;padding:3px 9px;white-space:nowrap}
+
+/* 트레일러 */
+.trailer{max-width:1080px;margin:0 auto}
+.screen{position:relative;aspect-ratio:16/9;background:#05070C;border:1px solid var(--line)}
+.screen video{position:absolute;inset:0;width:100%;height:100%;background:#000}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:linear-gradient(0deg,rgba(5,7,12,.85),rgba(5,7,12,.55)),url(assets/key-art.jpg) 70% 45%/cover;color:#D6CEC0}
+.empty svg{width:72px;height:72px}
+.now h2{font-size:28px;margin:22px 0 8px}
+.now p{color:#D6CEC0;max-width:46em}
+
+/* 제작진 */
+.team-intro{display:flex;flex-direction:column;align-items:center;text-align:center;gap:28px;padding:clamp(56px,8vw,96px) 0 clamp(36px,5vw,56px)}
+.team-intro img{width:clamp(120px,14vw,170px);height:auto;display:block}
+.team-intro p{font-size:clamp(22px,3vw,32px);font-weight:500;color:var(--gold2);line-height:1.4;text-wrap:balance}
+.members{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,28px);justify-items:center;max-width:1040px;margin:0 auto}
+.member{width:100%;max-width:230px}
+/* 사원증 카드: 흰 카드 + 오른쪽 세로 띠 */
+.idcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;aspect-ratio:262/364;border-radius:16px;overflow:hidden;background:#fff;color:#111;font-family:'Noto Sans KR',sans-serif;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.idcard .front{position:relative;display:flex;flex-direction:column;align-items:center;padding:16% 8% 0}
+.idcard .slot{position:absolute;top:4%;left:50%;transform:translateX(-50%);width:23%;height:3.4%;border-radius:999px;background:#151515}
+.idcard img{width:78%;height:auto;display:block}
+.idcard .co{font-weight:700;font-size:12px;margin-top:6%;letter-spacing:.01em}
+.idcard hr{width:60%;border:0;border-top:1.5px solid #888;margin:5% 0 9%}
+.idcard .nick{font-size:19px;font-weight:500;letter-spacing:.08em;white-space:nowrap}
+.idcard .nick small{font-size:12px;letter-spacing:0;font-weight:400;margin-left:4px}
+.idcard .job{font-size:15px;margin-top:8%}
+.idcard .strip{background:#707086;display:flex;align-items:flex-start;justify-content:center;padding-top:20%}
+.idcard .strip span{writing-mode:vertical-rl;letter-spacing:.42em;font-size:15px;color:rgba(255,255,255,.55)}
+.member .desc{margin-top:16px;font-family:'Noto Sans KR',sans-serif;font-size:18px;line-height:1.45;color:var(--ink)}
+.member .who{margin-top:4px;color:var(--muted);font-size:15px}
+
+footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--muted);font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer img.theo{height:40px;width:auto;opacity:.9;display:block}
+
+[hidden]{display:none!important}
+@media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.members{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.members{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{justify-content:center}}
+@media(prefers-reduced-motion:reduce){.glow{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="NUMB 홈"><img src="assets/logo.png" alt="NUMB"></a>
+    <nav aria-label="주 메뉴"><ul>
+      <li><a href="#storybook" data-nav="storybook">스토리북</a></li>
+      <li><a href="#game" data-nav="game">게임</a></li>
+      <li><a href="#trailer" data-nav="trailer">트레일러</a></li>
+      <li><a href="#team" data-nav="team">제작진</a></li>
+    </ul></nav>
+  </div>
+</header>
+
+<main>
+<!-- 홈 -->
+<section data-view="home">
+  <div class="hero">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1><img class="logo" src="assets/logo.png" alt="NUMB"></h1>
+      <p class="lead">당신의 소중한 기억이 대가가 되는 세상이라면?</p>
+      <p class="sub">기억을 맡기는 사람, 신뢰를 이용하는 사람, 기억을 놓아버리는 사람이<br>얽히며 고통의 대가를 누가 감당할지 선택한다.</p>
+      <div class="row">
+        <a class="btn" href="#storybook">스토리북 보러 가기</a>
+        <a class="btn pri" href="#game">게임 보러 가기</a>
+        <a class="btn" href="#trailer">트레일러 보러 가기</a>
+      </div>
+    </div>
+  </div>
+  <div class="band"><div class="wrap">
+    <h2 style="font-size:clamp(28px,4vw,40px)">세 가지 방법으로 만나는 NUMB</h2>
+    <div class="cards">
+      <a class="card cover" href="#storybook" style="--pos:50% 0%"><h3>스토리북</h3><p>그림과 글로 따라가는 이야기</p><span class="go">읽기 →</span></a>
+      <a class="card title-shot" href="#game" style="--pos:0% 50%"><h3>게임</h3><p>직접 플레이하는 NUMB의 세계</p><span class="go">플레이 →</span></a>
+      <a class="card trailer-shot" href="#trailer" style="--pos:50% 30%"><h3>트레일러</h3><p>영상으로 먼저 만나는 NUMB</p><span class="go">감상 →</span></a>
+    </div>
+  </div></div>
+</section>
+
+<!-- 스토리북 -->
+<section data-view="storybook" hidden>
+  <div class="head" style="--pos:20% 55%"><div class="wrap">
+    <h1>스토리북</h1>
+    <p>한 장씩 넘기며 읽는 NUMB의 이야기입니다. 페이지를 누르거나 밀어서, 또는 키보드 ← → 로 넘길 수 있습니다.</p>
+  </div></div>
+  <div class="band" style="padding-top:8px"><div class="wrap">
+    <div class="reader" id="reader"><span class="loading">스토리북을 불러오는 중…</span></div>
+    <div class="row" style="margin-top:20px"><button class="btn" id="bigBook" type="button">크게 보기</button></div>
+  </div></div>
+</section>
+
+<!-- 게임 -->
+<section data-view="game" hidden>
+  <div class="head" style="--pos:50% 30%"><div class="wrap">
+    <h1>게임</h1>
+    <p>Unity로 만든 NUMB를 직접 플레이해 보세요.</p>
+  </div></div>
+  <div class="band" style="padding-top:8px"><div class="wrap">
+    <div class="game">
+      <div>
+        <div class="shot" role="img" aria-label="NUMB 타이틀 화면 키 아트"></div>
+      </div>
+      <div>
+        <h2 style="font-size:32px">NUMB</h2>
+        <p style="margin-top:14px;color:#D6CEC0">NUMB의 주인공 ‘베라’가 되어, 저당잡힌 기억을 되갚아 나가는 3D 시뮬레이션 게임입니다. 책상 위에 쌓인 서류를 꼼꼼히 살피고 승인과 반려의 도장을 찍을 때마다, 잃어버린 기억을 되찾을 기회가 다가옵니다. 기억의 대가를 치르는 길 위에서, 당신의 선택이 누구의 고통으로 돌아갈지 지켜보세요.</p>
+        <ul class="facts">
+          <li><b>장르</b><span>3D 시뮬레이션</span></li>
+          <li><b>플랫폼</b><span>Windows (PC)</span></li>
+          <li><b>엔진</b><span>Unity</span></li>
+          <li><b>플레이 시간</b><span>약 30분</span></li>
+        </ul>
+        <div class="row" id="gameLinks"></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 트레일러 -->
+<section data-view="trailer" hidden>
+  <div class="head" style="--pos:85% 45%"><div class="wrap">
+    <h1>트레일러</h1>
+    <p>NUMB의 세계를 담은 트레일러 영상입니다.</p>
+  </div></div>
+  <div class="band" style="padding-top:8px"><div class="wrap">
+    <div class="trailer">
+      <div class="screen" id="screen"></div>
+      <div class="now"><h2 id="trTitle"></h2></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- 제작진 -->
+<section data-view="team" hidden>
+  <div class="wrap">
+    <div class="team-intro">
+      <img src="assets/theo-vertical.png" alt="THEO COMPANY">
+    </div>
+    <div class="members" id="members" style="padding-bottom:clamp(48px,7vw,96px)"></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <img class="theo" src="assets/theo-horizontal.png" alt="THEO COMPANY">
+  <span>AI기반프로젝트 · THEO COMPANY</span>
+</div></footer>
+
+<script>
+{
+/* ───── 여기만 고치면 내용이 바뀝니다 ─────
+   파일은 이 페이지와 같은 폴더의 assets/ 안에 넣고 경로를 적으세요.
+   예) 'assets/story/01.jpg', 'assets/video/ep1.mp4' */
+const SITE = {
+  storybook: {
+    file: 'storybook/flipbook.html'   // 플립북 HTML 파일
+  },
+  game: {
+    play: '',                 // 웹에서 플레이할 수 있는 주소 (예: itch.io 페이지)
+    download: ''              // Windows 빌드를 올린 주소 (예: Google Drive, itch.io)
+  },
+  trailer: { title: 'NUMB 트레일러', desc: '', src: 'assets/video/trailer.mp4', poster: 'assets/video/trailer-poster.jpg', link: '' },  // src: 영상 파일(assets/video/trailer.mp4), link: 유튜브 주소
+  team: [  // 사원증 카드 순서대로
+    { nick: 'HYUN', rank: 'PM / 사장', job: 'Artist', desc: '3D Game Design', name: '정채현' },
+    { nick: 'IN', rank: '과장', job: 'Designer', desc: 'Game Story Book Design', name: '최혜인' },
+    { nick: 'WON', rank: '주임', job: 'Video Editor', desc: 'Game Trailer Production', name: '최성원' },
+    { nick: 'UTANG', rank: '대리', job: 'Programmer', desc: '3D Game Programming', name: '김성민' }
+  ]
+};
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const VIEWS = ['home', 'storybook', 'game', 'trailer', 'team'];
+
+/* 화면 전환 (주소 끝 #storybook 등) */
+function route() {
+  const name = location.hash.slice(1);
+  const view = VIEWS.includes(name) ? name : 'home';
+  document.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== view);
+  document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (view !== 'trailer') { const v = document.querySelector('#screen video'); if (v) v.pause(); }
+  if (view === 'storybook') loadBook();
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', route);
+
+/* 스토리북: 용량이 커서(약 18MB) 스토리북 탭을 처음 열 때 불러옴 */
+let bookFrame = null;
+function loadBook() {
+  if (bookFrame) return;
+  bookFrame = document.createElement('iframe');
+  bookFrame.title = 'NUMB 스토리북';
+  bookFrame.addEventListener('load', () => { const l = $('reader').querySelector('.loading'); if (l) l.remove(); });
+  bookFrame.src = SITE.storybook.file;
+  $('reader').append(bookFrame);
+}
+// 스토리북 탭에서 ← → 를 누르면 책 안으로 전달 (책을 한 번 누르지 않아도 넘어가게)
+addEventListener('keydown', e => {
+  if (!bookFrame || $('reader').closest('[data-view]').hidden) return;
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  try { bookFrame.contentDocument.dispatchEvent(new KeyboardEvent('keydown', { key: e.key, bubbles: true, cancelable: true })); e.preventDefault(); } catch (err) {}
+});
+$('bigBook').addEventListener('click', () => {
+  const el = $('reader');
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req) Promise.resolve(req.call(el)).catch(() => {});
+});
+
+/* 게임 */
+const g = SITE.game;
+$('gameLinks').innerHTML =
+  `<a class="btn pri" ${g.play ? `href="${esc(g.play)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${g.play ? '웹에서 플레이 ↗' : '플레이 링크 준비 중'}</a>` +
+  `<a class="btn" ${g.download ? `href="${esc(g.download)}" target="_blank" rel="noopener"` : 'aria-disabled="true"'}>${g.download ? 'Windows 다운로드 ↗' : '다운로드 준비 중'}</a>`;
+
+/* 트레일러 */
+const play = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="#E2C08F" stroke-width="1.5"/><path d="M26 21l18 11-18 11z" fill="#E2C08F"/></svg>';
+const tr = SITE.trailer;
+$('screen').innerHTML = tr.src
+  ? `<video controls preload="metadata" playsinline src="${esc(tr.src)}"${tr.poster ? ` poster="${esc(tr.poster)}"` : ''}></video>`
+  : `<div class="empty">${play}<span>${tr.link ? '아래 버튼으로 트레일러를 볼 수 있습니다' : '트레일러 영상 파일을 넣으면 여기서 재생됩니다'}</span>${tr.link ? `<a class="btn" href="${esc(tr.link)}" target="_blank" rel="noopener">트레일러 보러 가기 ↗</a>` : ''}</div>`;
+$('trTitle').textContent = tr.title;
+
+/* 제작진: THEO COMPANY 사원증 */
+$('members').innerHTML = SITE.team.map(m =>
+  `<article class="member"><div class="idcard" role="img" aria-label="${esc(m.nick)} ${esc(m.rank)} ${esc(m.job)} 사원증">
+    <div class="front"><span class="slot"></span><img src="assets/team-cat.png" alt=""><span class="co">THEO COMPANY</span><hr>
+    <span class="nick">${esc(m.nick)}<small>${esc(m.rank)}</small></span><span class="job">${esc(m.job)}</span></div>
+    <div class="strip" aria-hidden="true"><span>THEO COMPANY</span></div></div>
+    <p class="desc">- ${esc(m.desc)}</p><p class="who">${esc(m.name)}</p></article>`).join('');
+
+route();
+}
+</script>
+</body>
+</html>
