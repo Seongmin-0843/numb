@@ -55,7 +55,7 @@
   // (게임을 새로 빌드하면 조각도 새로 나눠야 함)
   const DATA = 'Build/Game.data.unityweb';
   const PARTS = [0, 1, 2, 3, 4, 5].map(n => DATA + '.part' + n);
-  const TOTAL = 177440692; // 조각 크기 합계
+  const TOTAL = 177439368; // 조각 크기 합계
   const fill = document.getElementById('fill'), status = document.getElementById('status');
 
   function show(p, text) { fill.style.width = (p * 100).toFixed(1) + '%'; status.textContent = text + ' ' + Math.floor(p * 100) + '%'; }
