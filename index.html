@@ -40,12 +40,12 @@ nav a[aria-current=page]{color:var(--gold2);border-bottom-color:var(--gold)}
 .row{display:flex;gap:14px;flex-wrap:wrap}
 
 /* 첫 화면 */
-.hero{position:relative;min-height:min(88vh,860px);display:flex;align-items:center;background:url(assets/key-art.jpg) center/cover}
+.hero{position:relative;min-height:min(70vh,680px);display:flex;align-items:center;background:url(assets/key-art.jpg) center/cover}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,11,20,.94),rgba(8,11,20,.75) 32%,rgba(8,11,20,.12) 64%,rgba(8,11,20,0)),linear-gradient(0deg,var(--bg),rgba(11,15,26,0) 28%)}
 .hero .wrap{position:relative;width:100%}
 .hero .logo{width:clamp(240px,40vw,540px);height:auto;display:block;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))}
 .hero .lead{margin:32px 0 0;font-size:clamp(22px,2.4vw,30px);font-weight:600;line-height:1.4;color:var(--gold2);text-shadow:0 2px 18px rgba(0,0,0,.7),0 0 28px rgba(243,184,106,.22)}
-.hero .sub{max-width:none;margin:14px 0 36px;font-size:17px;line-height:1.75;color:#D6CEC0}
+.hero .sub{max-width:none;margin:14px 0 0;font-size:17px;line-height:1.75;color:#D6CEC0}
 .glow{position:absolute;left:62%;top:66%;width:min(520px,50vw);aspect-ratio:1.7;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(243,184,106,.3),transparent);animation:breathe 4.5s ease-in-out infinite;pointer-events:none}
 @keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
 
@@ -154,14 +154,9 @@ footer img.theo{height:40px;width:auto;opacity:.9;display:block}
       <h1><img class="logo" src="assets/logo.png" alt="NUMB"></h1>
       <p class="lead">당신의 소중한 기억이 대가가 되는 세상이라면?</p>
       <p class="sub">기억을 맡기는 사람, 신뢰를 이용하는 사람, 기억을 놓아버리는 사람이<br>얽히며 고통의 대가를 누가 감당할지 선택한다.</p>
-      <div class="row">
-        <a class="btn" href="#storybook">스토리북 보러 가기</a>
-        <a class="btn pri" href="#game">게임 보러 가기</a>
-        <a class="btn" href="#trailer">트레일러 보러 가기</a>
-      </div>
     </div>
   </div>
-  <div class="band"><div class="wrap">
+  <div class="band" style="padding-top:clamp(12px,2vw,24px)"><div class="wrap">
     <h2 style="font-size:clamp(28px,4vw,40px)">세 가지 방법으로 만나는 NUMB</h2>
     <div class="cards">
       <a class="card cover" href="#storybook" style="--pos:50% 0%"><h3>스토리북</h3><p>그림과 글로 따라가는 이야기</p><span class="go">읽기 →</span></a>
@@ -251,7 +246,7 @@ const SITE = {
   },
   game: {
     embed: 'game/index.html', // 사이트 안에서 바로 실행할 웹 빌드 (game 폴더가 없으면 자동으로 숨김)
-    play: '',                 // 다른 곳에서 플레이할 주소 (예: itch.io 페이지)
+    play: 'https://seongmin-0843.github.io/numb/#game', // 게임 파일이 없는 곳(claude.ai 사이트)에서 누르면 GitHub 사이트의 게임으로 이동
     download: ''              // Windows 빌드를 올린 주소 (예: Google Drive, itch.io)
   },
   trailer: { title: 'NUMB 트레일러', desc: '', src: 'assets/video/trailer.mp4', poster: 'assets/video/trailer-poster.jpg', link: '' },  // src: 영상 파일(assets/video/trailer.mp4), link: 유튜브 주소
@@ -275,6 +270,7 @@ function route() {
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (view !== 'trailer') { const v = document.querySelector('#screen video'); if (v) v.pause(); }
   if (view === 'storybook') loadBook();
+  setGamePaused(view !== 'game');
   window.scrollTo(0, 0);
 }
 addEventListener('hashchange', route);
@@ -305,6 +301,10 @@ $('bigBook').addEventListener('click', () => {
 const g = SITE.game;
 const playIcon = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(5,7,12,.55)" stroke="#E2C08F" stroke-width="1.5"/><path d="M26 21l18 11-18 11z" fill="#E2C08F"/></svg>';
 let gameFrame = null;
+// 게임 탭을 떠나면 게임 소리를 멈추고, 돌아오면 다시 켠다 (게임 진행은 그대로 유지)
+function setGamePaused(paused) {
+  try { if (gameFrame && gameFrame.contentWindow.numbSetPaused) gameFrame.contentWindow.numbSetPaused(paused); } catch (e) {}
+}
 function startGame() {
   if (gameFrame) return;
   gameFrame = document.createElement('iframe');
