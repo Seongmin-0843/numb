@@ -29,12 +29,12 @@
 <script src="Build/Game.loader.js"></script>
 <script>
 {
-  // 사이트의 파일 크기 제한(GitHub 100MB, claude.ai 32MB) 때문에 Game.data를 31MB씩 7조각으로 나눠 두었다.
+  // 사이트의 파일 크기 제한(GitHub 100MB, claude.ai 32MB) 때문에 Game.data를 31MB씩 6조각으로 나눠 두었다.
   // 유니티가 Game.data를 요청하면, 여기서 조각들을 받아 하나로 합친 응답을 대신 돌려준다.
   // (게임을 새로 빌드하면 조각도 새로 나눠야 함)
   const DATA = 'Build/Game.data.unityweb';
-  const PARTS = [0, 1, 2, 3, 4, 5, 6].map(n => DATA + '.part' + n);
-  const TOTAL = 196633199; // 조각 크기 합계
+  const PARTS = [0, 1, 2, 3, 4, 5].map(n => DATA + '.part' + n);
+  const TOTAL = 177298846; // 조각 크기 합계
   const fill = document.getElementById('fill'), status = document.getElementById('status');
 
   function show(p, text) { fill.style.width = (p * 100).toFixed(1) + '%'; status.textContent = text + ' ' + Math.floor(p * 100) + '%'; }
