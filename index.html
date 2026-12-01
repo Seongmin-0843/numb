@@ -269,6 +269,7 @@ function route() {
   document.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== view);
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (view !== 'trailer') { const v = document.querySelector('#screen video'); if (v) v.pause(); }
+  if (view !== 'storybook' && bookFrame) bookLeft = true;
   if (view === 'storybook') loadBook();
   setGamePaused(view !== 'game');
   window.scrollTo(0, 0);
@@ -277,11 +278,19 @@ addEventListener('hashchange', route);
 
 /* 스토리북: 용량이 커서(약 18MB) 스토리북 탭을 처음 열 때 불러옴 */
 let bookFrame = null;
+let bookLeft = false; // 스토리북 탭을 떠난 적이 있음 → 다시 들어오면 첫 페이지부터
 function loadBook() {
-  if (bookFrame) return;
+  if (bookFrame) {
+    if (bookLeft) {
+      bookLeft = false;
+      bookFrame.style.visibility = 'hidden'; // 이전 페이지가 잠깐 보이지 않게, 다시 불러온 뒤 보여 줌
+      try { bookFrame.contentWindow.location.reload(); } catch (e) { bookFrame.src = SITE.storybook.file; }
+    }
+    return;
+  }
   bookFrame = document.createElement('iframe');
   bookFrame.title = 'NUMB 스토리북';
-  bookFrame.addEventListener('load', () => { const l = $('reader').querySelector('.loading'); if (l) l.remove(); });
+  bookFrame.addEventListener('load', () => { const l = $('reader').querySelector('.loading'); if (l) l.remove(); bookFrame.style.visibility = ''; });
   bookFrame.src = SITE.storybook.file;
   $('reader').append(bookFrame);
 }
