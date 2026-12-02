@@ -125,6 +125,15 @@ footer{border-top:1px solid var(--line);padding:36px 0 48px;color:var(--muted);f
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 footer img.theo{height:40px;width:auto;opacity:.9;display:block}
 
+/* 게임 플레이 영상 창 */
+.gp-btn svg{width:18px;height:18px}
+.modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:24px;background:rgba(5,7,12,.85);backdrop-filter:blur(6px)}
+.modal-box{position:relative;width:min(1100px,100%,calc((100vh - 140px) * 16 / 9))}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.modal-head h2{font-size:22px}
+.modal-x{width:44px;height:44px;display:grid;place-items:center;border:1px solid rgba(226,192,143,.5);background:rgba(11,15,26,.6);color:var(--gold);font-size:26px;line-height:1;cursor:pointer;border-radius:2px}
+.modal-x:hover{background:rgba(226,192,143,.14);color:var(--gold2)}
+.modal video{display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line)}
 [hidden]{display:none!important}
 @media(max-width:860px){.game{grid-template-columns:minmax(0,1fr)}.members{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.members{grid-template-columns:minmax(0,1fr)}}
@@ -200,6 +209,7 @@ footer img.theo{height:40px;width:auto;opacity:.9;display:block}
           <li><b>플레이 시간</b><span>약 30분</span></li>
         </ul>
         <div class="row" id="gameLinks"></div>
+        <div class="row" style="margin-top:14px"><button class="btn gp-btn" id="gpOpen" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg>게임 플레이 영상</button></div>
       </div>
     </div>
   </div></div>
@@ -229,6 +239,13 @@ footer img.theo{height:40px;width:auto;opacity:.9;display:block}
   </div>
 </section>
 </main>
+
+<div class="modal" id="gpModal" hidden role="dialog" aria-modal="true" aria-labelledby="gpTitle">
+  <div class="modal-box">
+    <div class="modal-head"><h2 id="gpTitle">게임 플레이 영상</h2><button class="modal-x" id="gpClose" type="button" aria-label="닫기">×</button></div>
+    <video id="gpVideo" controls playsinline preload="none" poster="assets/video/gameplay-poster.jpg"></video>
+  </div>
+</div>
 
 <footer><div class="wrap">
   <img class="theo" src="assets/theo-horizontal.png" alt="THEO COMPANY">
@@ -270,6 +287,7 @@ function route() {
   document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (view !== 'trailer') { const v = document.querySelector('#screen video'); if (v) v.pause(); }
   if (view !== 'storybook' && bookFrame) bookLeft = true;
+  closeGameplay(false);
   if (view === 'storybook') loadBook();
   setGamePaused(view !== 'game');
   window.scrollTo(0, 0);
@@ -353,6 +371,27 @@ $('gameFull').addEventListener('click', () => {
 document.addEventListener('fullscreenchange', () => {
   if (!document.fullscreenElement && navigator.keyboard && navigator.keyboard.unlock) navigator.keyboard.unlock();
 });
+
+/* 게임 플레이 영상: 버튼을 누르면 화면 가운데 창에서 재생. 닫기(×)·바깥 클릭·ESC로 닫힘 */
+const gpModal = $('gpModal'), gpVideo = $('gpVideo');
+function openGameplay() {
+  if (!gpVideo.getAttribute('src')) gpVideo.src = 'assets/video/gameplay.mp4';
+  gpModal.hidden = false;
+  setGamePaused(true); // 게임을 켜 둔 상태면 게임 소리는 잠시 멈춤
+  gpVideo.play().catch(() => {});
+  $('gpClose').focus();
+}
+function closeGameplay(resume = true) {
+  if (gpModal.hidden) return;
+  gpVideo.pause();
+  gpModal.hidden = true;
+  if (resume && location.hash === '#game') setGamePaused(false);
+  if (resume) $('gpOpen').focus();
+}
+$('gpOpen').addEventListener('click', openGameplay);
+$('gpClose').addEventListener('click', () => closeGameplay());
+gpModal.addEventListener('click', e => { if (e.target === gpModal) closeGameplay(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !gpModal.hidden) { e.preventDefault(); closeGameplay(); } });
 
 /* 트레일러 */
 const play = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="none" stroke="#E2C08F" stroke-width="1.5"/><path d="M26 21l18 11-18 11z" fill="#E2C08F"/></svg>';
